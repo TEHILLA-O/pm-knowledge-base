@@ -1,17 +1,22 @@
-import { json } from "@/lib/http";
-import { typesForFilter } from "@/lib/query";
-import { searchPassages } from "@/lib/search";
 import { excerpt } from "@/lib/answer";
+import { guardPublic } from "@/lib/guard";
+import { json, readSearch } from "@/lib/http";
+import { typesForFilter } from "@/lib/query";
+import { searchQuerySchema } from "@/lib/schemas";
+import { searchPassages } from "@/lib/search";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const url = new URL(request.url);
-  const q = url.searchParams.get("q")?.trim() ?? "";
+  const limited = guardPublic(request);
+  if (limited) return limited;
+  const query = readSearch(request, searchQuerySchema);
+  if (!query.ok) return query.response;
+  const q = query.data.q?.trim() ?? "";
   if (q.length < 2) return json({ hits: [], retrieval: null });
   const found = await searchPassages(q, {
-    projectSlug: url.searchParams.get("project"),
-    types: typesForFilter(url.searchParams.get("type")),
+    projectSlug: query.data.project,
+    types: typesForFilter(query.data.type),
   });
   return json({
     retrieval: found.retrieval,

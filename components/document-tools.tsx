@@ -135,17 +135,19 @@ export function DocumentTools({
   title,
   summary,
   source,
+  canWrite = false,
 }: {
   id: string;
   title: string;
   summary: string;
   source: SourceKind;
+  canWrite?: boolean;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <BookmarkButton id={id} />
-      <ShareDialog documentId={id} title={title} summary={summary} />
-      <RemoveDialog id={id} source={source} />
+      {canWrite ? <ShareDialog documentId={id} title={title} summary={summary} /> : <span className="text-sm text-[var(--ink-soft)]">{copy.readOnlyAction}</span>}
+      {canWrite ? <RemoveDialog id={id} source={source} /> : null}
     </div>
   );
 }

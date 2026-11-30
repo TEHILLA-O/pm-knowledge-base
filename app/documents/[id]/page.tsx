@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { DocumentTools, ScrollPassage } from "@/components/document-tools";
 import { Markdown } from "@/components/markdown";
 import { OutcomePill, StatusPill, TypePill } from "@/components/type-pill";
+import { currentAccess } from "@/lib/access";
 import { copy, sourceLabel } from "@/lib/copy";
 import { formatDate } from "@/lib/format";
 import { projectBySlug } from "@/lib/projects";
@@ -12,7 +13,7 @@ import { getDocument } from "@/lib/store";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  return { title: getDocument(id)?.title ?? copy.nav.knowledge };
+  return { title: (await getDocument(id))?.title ?? copy.nav.knowledge };
 }
 
 export default async function DocumentPage({
@@ -24,8 +25,9 @@ export default async function DocumentPage({
 }) {
   const { id } = await params;
   const passage = one((await searchParams).passage);
-  const document = getDocument(id);
+  const document = await getDocument(id);
   if (!document) notFound();
+  const canWrite = (await currentAccess()) === "admin";
   const project = projectBySlug(document.projectSlug);
 
   return (
@@ -48,7 +50,7 @@ export default async function DocumentPage({
         <h1 className="mt-3 font-display text-4xl">{document.title}</h1>
         <p className="mt-3 max-w-3xl text-lg leading-7">{document.summary}</p>
         <div className="mt-4">
-          <DocumentTools id={document.id} title={document.title} summary={document.summary} source={document.source} />
+          <DocumentTools id={document.id} title={document.title} summary={document.summary} source={document.source} canWrite={canWrite} />
         </div>
         {document.tags.length > 0 ? (
           <ul className="mt-4 flex flex-wrap gap-2" aria-label={copy.tags}>

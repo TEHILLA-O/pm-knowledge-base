@@ -5,8 +5,8 @@ import { listDrafts } from "@/lib/store";
 
 export const metadata: Metadata = { title: copy.outboxTitle };
 
-export default function DraftsPage() {
-  const drafts = listDrafts();
+export default async function DraftsPage() {
+  const drafts = await listDrafts();
   return (
     <div className="page space-y-4">
       <header>

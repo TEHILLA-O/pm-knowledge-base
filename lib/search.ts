@@ -1,12 +1,13 @@
 import { composeAnswer } from "@/lib/answer";
 import { embedWithOpenAI, generateObject } from "@/lib/ai/provider";
+import { outbound } from "@/lib/net";
 import { cosine, embedLocal } from "@/lib/embeddings";
 import { pgConfigured, searchPg, upsertPassages } from "@/lib/pgvector";
 import { plainLanguage } from "@/lib/plain";
 import { PROJECTS } from "@/lib/projects";
 import { blendVectorScores, collectPassages, hybridRank, type RankedPassage } from "@/lib/retrieve";
 import { answerSchema } from "@/lib/schemas";
-import { getStore } from "@/lib/store";
+import { readyLibrary } from "@/lib/store";
 import type { Answer, DocType } from "@/lib/types";
 
 const openaiVectors = new Map<string, number[]>();
@@ -89,8 +90,8 @@ export async function searchPassages(
   deps?: { env?: Record<string, string | undefined>; fetchImpl?: typeof fetch },
 ): Promise<{ hits: RankedPassage[]; retrieval: Answer["retrieval"] }> {
   const env = deps?.env ?? process.env;
-  const fetchImpl = deps?.fetchImpl ?? fetch;
-  const passages = collectPassages(getStore().documents, filter);
+  const fetchImpl = deps?.fetchImpl ?? outbound;
+  const passages = collectPassages((await readyLibrary()).documents, filter);
   let hits = hybridRank(passages, query, 8);
   const openai = await maybeOpenAI(query, hits, env, fetchImpl);
   hits = openai.hits;

@@ -40,7 +40,7 @@ function isActive(href: string, pathname: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({ children, access }: { children: React.ReactNode; access: "demo" | "signedOut" | "admin" }) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -105,6 +105,25 @@ export function Shell({ children }: { children: React.ReactNode }) {
               {copy.nav.add}
             </Link>
           </div>
+          {access === "demo" ? (
+            <p className="mb-4 rounded-2xl bg-[#f6f1e6] px-4 py-3 text-sm leading-6">{copy.readOnlyBanner}</p>
+          ) : null}
+          {access === "signedOut" ? (
+            <p className="mb-4 rounded-2xl bg-[#f6f1e6] px-4 py-3 text-sm leading-6">
+              {copy.signInBanner}{" "}
+              <Link href="/login" className="font-medium">
+                {copy.signIn}
+              </Link>
+            </p>
+          ) : null}
+          {access === "admin" ? (
+            <p className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#e7f6ee] px-4 py-3 text-sm">
+              <span>{copy.signedInBanner}</span>
+              <Link href="/login" className="font-medium">
+                {copy.signOut}
+              </Link>
+            </p>
+          ) : null}
           {children}
         </div>
         <nav className="bottomnav" aria-label={copy.product}>

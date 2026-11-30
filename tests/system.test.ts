@@ -73,18 +73,18 @@ describe("library store", () => {
     expect(first.created).toBe(true);
     expect(second.created).toBe(false);
     expect(second.document.id).toBe(first.document.id);
-    const seed = getDocument(first.document.id);
+    const seed = await getDocument(first.document.id);
     expect(seed?.projectSlug).toBe("keel");
     const sample = SEED_DOCUMENTS[0];
-    const seeded = (await import("@/lib/store")).listDocuments().find((doc) => doc.filename === sample.filename);
+    const seeded = (await (await import("@/lib/store")).listDocuments()).find((doc) => doc.filename === sample.filename);
     expect(seeded).toBeTruthy();
-    expect(deleteDocument(seeded!.id)).toEqual({ ok: false, error: "Seeded sample notes stay in the demo library." });
-    expect(deleteDocument(first.document.id).ok).toBe(true);
+    expect(await deleteDocument(seeded!.id)).toEqual({ ok: false, error: "Seeded sample notes stay in the demo library." });
+    expect((await deleteDocument(first.document.id)).ok).toBe(true);
   });
 
   it("keeps a draft until a person approves it", async () => {
     const fetchImpl = vi.fn(async () => new Response("ok", { status: 200 }));
-    const created = createDraft({
+    const created = await createDraft({
       channel: "slack",
       recipient: "#studio",
       subject: "Passkeys",
@@ -106,7 +106,7 @@ describe("library store", () => {
 
   it("sends slack only on approve when a webhook is configured", async () => {
     const fetchImpl = vi.fn(async () => new Response("ok", { status: 200 }));
-    const created = createDraft({
+    const created = await createDraft({
       channel: "slack",
       recipient: "#keel",
       subject: "A finding",

@@ -16,8 +16,8 @@ const ICONS = {
   practice: ListChecks,
 };
 
-export default function HomePage() {
-  const documents = listDocuments();
+export default async function HomePage() {
+  const documents = await listDocuments();
   const stats = buildStats(documents);
   const glance = glanceBuckets(documents);
   const recent = documents.slice(0, 5).map(toLibraryItem);

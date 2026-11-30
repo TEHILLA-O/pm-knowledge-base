@@ -6,8 +6,8 @@ import { listDocuments } from "@/lib/store";
 
 export const metadata: Metadata = { title: copy.nav.projects };
 
-export default function ProjectsPage() {
-  const documents = listDocuments();
+export default async function ProjectsPage() {
+  const documents = await listDocuments();
   return (
     <div className="page">
       <p className="text-sm font-medium text-[var(--gold)]">{copy.studio}</p>

@@ -1,4 +1,5 @@
 import { z, type ZodType } from "zod";
+import { outbound } from "@/lib/net";
 import type { ProviderId } from "@/lib/types";
 
 type Env = Record<string, string | undefined>;
@@ -116,7 +117,7 @@ export async function generateObject<T>(options: {
     return { data: options.fallback(), provider: "rules", note: null };
   }
   try {
-    const text = await complete(choice, options.system, options.prompt, options.fetchImpl ?? fetch, env);
+    const text = await complete(choice, options.system, options.prompt, options.fetchImpl ?? outbound, env);
     const parsed = options.schema.safeParse(extractJson(text));
     if (!parsed.success) {
       return {
@@ -136,7 +137,7 @@ export async function generateObject<T>(options: {
   }
 }
 
-export async function embedWithOpenAI(inputs: string[], fetchImpl: typeof fetch = fetch, env: Env = process.env): Promise<number[][]> {
+export async function embedWithOpenAI(inputs: string[], fetchImpl: typeof fetch = outbound, env: Env = process.env): Promise<number[][]> {
   const key = env.OPENAI_API_KEY;
   if (!key) throw new Error("missing openai key");
   const response = await fetchImpl("https://api.openai.com/v1/embeddings", {

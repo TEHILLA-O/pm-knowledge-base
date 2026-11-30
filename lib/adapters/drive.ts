@@ -1,3 +1,4 @@
+import { outbound } from "@/lib/net";
 import { parseUpload } from "@/lib/parsers";
 
 export type RemoteDocument = {
@@ -58,7 +59,7 @@ function safeFolderId(value: string): string {
 
 export async function listDrive(
   env: Record<string, string | undefined> = process.env,
-  fetchImpl: typeof fetch = fetch,
+  fetchImpl: typeof fetch = outbound,
 ): Promise<{ mode: "mock" | "live"; documents: RemoteDocument[] }> {
   if (driveMode(env) === "mock") return { mode: "mock", documents: DRIVE_SAMPLES };
   const folder = safeFolderId(env.GOOGLE_DRIVE_FOLDER_ID || "");

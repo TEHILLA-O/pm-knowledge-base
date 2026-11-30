@@ -64,6 +64,20 @@ export const pipelineSchema = z.object({
   text: z.string().trim().max(200_000).optional(),
 });
 
+export const searchQuerySchema = z.object({
+  q: z.string().trim().max(300).optional(),
+  type: z.string().trim().max(40).optional(),
+  project: z.string().trim().max(80).optional(),
+  tag: z.string().trim().max(40).optional(),
+  tab: z.string().trim().max(40).optional(),
+  status: z.string().trim().max(40).optional(),
+  outcome: z.string().trim().max(40).optional(),
+});
+
+export const loginSchema = z.object({
+  password: z.string().min(8).max(200),
+});
+
 export const draftSchema = z.object({
   channel: z.enum(["slack", "email"]),
   recipient: z.string().trim().min(2).max(160),
