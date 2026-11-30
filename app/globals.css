@@ -11,6 +11,8 @@
   --sidebar-text: #f6f1e8;
   --gold: #9a6b16;
   --line: rgba(28, 25, 21, 0.08);
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --violet: #6d5bd0;
