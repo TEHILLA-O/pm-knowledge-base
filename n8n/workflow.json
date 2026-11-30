@@ -1,0 +1,102 @@
+{
+  "name": "Marlow knowledge pipeline",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "c4a1e0b2-7d31-4a6e-9f20-1b6e0a91c001",
+      "name": "Every six hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 280]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.APP_URL || 'http://localhost:3000').replace(/\\/$/, '') + '/api/pipeline' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ trigger: 'schedule' }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "c4a1e0b2-7d31-4a6e-9f20-1b6e0a91c002",
+      "name": "Sync the library",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [540, 280]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "knowledge",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "c4a1e0b2-7d31-4a6e-9f20-1b6e0a91c003",
+      "name": "Incoming note",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 520],
+      "webhookId": "marlow-knowledge"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.APP_URL || 'http://localhost:3000').replace(/\\/$/, '') + '/api/pipeline' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ trigger: 'webhook', text: $json.body?.text || $json.text || '', title: $json.body?.title || $json.title || undefined, filename: $json.body?.filename || $json.filename || 'note.md' }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "c4a1e0b2-7d31-4a6e-9f20-1b6e0a91c004",
+      "name": "File the note",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [540, 520]
+    }
+  ],
+  "connections": {
+    "Every six hours": {
+      "main": [
+        [
+          {
+            "node": "Sync the library",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Incoming note": {
+      "main": [
+        [
+          {
+            "node": "File the note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
