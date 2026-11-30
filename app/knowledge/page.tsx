@@ -35,7 +35,7 @@ export default async function KnowledgePage({
   if (tag) preserve.set("tag", tag);
   if (tab && tab !== "library") preserve.set("tab", tab);
 
-  const documents = listDocuments();
+  const documents = await listDocuments();
   const filtered = filterLibrary(documents.map(toLibraryItem), { type, project, tag, tab });
   const found = q
     ? await searchPassages(q, { projectSlug: project || null, types: typesForFilter(type) })

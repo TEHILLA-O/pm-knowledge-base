@@ -19,7 +19,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const project = projectBySlug(slug);
   if (!project) notFound();
-  const notes = listDocuments().filter((doc) => doc.projectSlug === slug);
+  const notes = (await listDocuments()).filter((doc) => doc.projectSlug === slug);
   const decisions = notes.flatMap((doc) => doc.decisions.map((decision) => ({ ...decision, documentTitle: doc.title })));
   const lessons = notes.flatMap((doc) => doc.lessons.map((lesson) => ({ ...lesson, documentTitle: doc.title })));
 

@@ -1,3 +1,4 @@
+import { outbound } from "@/lib/net";
 import type { DraftChannel } from "@/lib/types";
 
 export type Delivery = { status: "sent" | "recorded"; detail: string };
@@ -18,7 +19,7 @@ function rawEmail(from: string, to: string, subject: string, body: string): stri
 export async function deliverMessage(
   input: { channel: DraftChannel; recipient: string; subject: string; body: string },
   env: Record<string, string | undefined> = process.env,
-  fetchImpl: typeof fetch = fetch,
+  fetchImpl: typeof fetch = outbound,
 ): Promise<Delivery> {
   if (input.channel === "slack" && env.SLACK_WEBHOOK_URL) {
     const response = await fetchImpl(env.SLACK_WEBHOOK_URL, {

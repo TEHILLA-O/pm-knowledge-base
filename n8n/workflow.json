@@ -33,6 +33,15 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ trigger: 'schedule' }) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $env.KB_API_KEY ? 'Bearer ' + $env.KB_API_KEY : '' }}"
+            }
+          ]
+        },
         "options": {
           "timeout": 120000
         }
@@ -64,6 +73,15 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ trigger: 'webhook', text: $json.body?.text || $json.text || '', title: $json.body?.title || $json.title || undefined, filename: $json.body?.filename || $json.filename || 'note.md' }) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $env.KB_API_KEY ? 'Bearer ' + $env.KB_API_KEY : '' }}"
+            }
+          ]
+        },
         "options": {
           "timeout": 120000
         }

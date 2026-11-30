@@ -10,7 +10,7 @@ import { categorisedWith, copy } from "@/lib/copy";
 import type { LibraryItem } from "@/lib/present";
 import type { ProviderId } from "@/lib/types";
 
-export function UploadPanel() {
+export function UploadPanel({ canWrite = false }: { canWrite?: boolean }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<{ document: LibraryItem; provider: ProviderId } | null>(null);
@@ -33,6 +33,10 @@ export function UploadPanel() {
     } finally {
       setPending(false);
     }
+  }
+
+  if (!canWrite) {
+    return <p className="card p-4 text-sm leading-6">{copy.readOnlyAction}</p>;
   }
 
   return (
@@ -92,7 +96,7 @@ export function UploadPanel() {
   );
 }
 
-export function SyncButton() {
+export function SyncButton({ canWrite = false }: { canWrite?: boolean }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [added, setAdded] = useState<string[] | null>(null);
@@ -112,6 +116,8 @@ export function SyncButton() {
       setPending(false);
     }
   }
+
+  if (!canWrite) return null;
 
   return (
     <div>

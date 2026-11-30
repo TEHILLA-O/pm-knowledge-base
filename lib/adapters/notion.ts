@@ -1,3 +1,5 @@
+import { outbound } from "@/lib/net";
+
 export type NotionDocument = {
   source: "notion";
   sourceId: string;
@@ -106,7 +108,7 @@ async function blocksToText(
 
 export async function listNotion(
   env: Record<string, string | undefined> = process.env,
-  fetchImpl: typeof fetch = fetch,
+  fetchImpl: typeof fetch = outbound,
 ): Promise<{ mode: "mock" | "live"; documents: NotionDocument[] }> {
   if (notionMode(env) === "mock") return { mode: "mock", documents: NOTION_SAMPLES };
   const response = await fetchImpl(`https://api.notion.com/v1/databases/${env.NOTION_DATABASE_ID}/query`, {

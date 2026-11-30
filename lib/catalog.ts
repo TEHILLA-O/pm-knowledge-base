@@ -19,4 +19,8 @@ export const API_CATALOG = [
   { method: "POST", path: "/api/drafts", description: "Save a share draft. This does not send it." },
   { method: "POST", path: "/api/drafts/:id/approve", description: "Approve a draft and only then send it." },
   { method: "POST", path: "/api/mcp", description: "Model Context Protocol endpoint for the same actions." },
+  { method: "GET", path: "/api/auth/session", description: "Report whether the library is a public demo or an admin session." },
+  { method: "POST", path: "/api/auth/login", description: "Sign in with the admin password. Sets an httpOnly cookie." },
+  { method: "POST", path: "/api/auth/logout", description: "Clear the admin session." },
+  { method: "GET", path: "/api/audit", description: "List recent sensitive actions. Admin only." },
 ] as const;

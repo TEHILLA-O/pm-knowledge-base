@@ -5,7 +5,7 @@ import { copy } from "@/lib/copy";
 import { formatDate, formatMonth } from "@/lib/format";
 import { PROJECTS, projectBySlug } from "@/lib/projects";
 import { one, withParams } from "@/lib/query";
-import { listDecisions, getDocument } from "@/lib/store";
+import { listDecisions, listDocuments } from "@/lib/store";
 import type { DecisionStatus } from "@/lib/types";
 
 export const metadata: Metadata = { title: copy.nav.decisions };
@@ -20,7 +20,8 @@ export default async function DecisionsPage({
   const params = await searchParams;
   const project = one(params.project);
   const status = one(params.status) || "all";
-  const decisions = listDecisions().filter((item) => {
+  const byId = new Map((await listDocuments()).map((doc) => [doc.id, doc]));
+  const decisions = (await listDecisions()).filter((item) => {
     if (project && item.projectSlug !== project) return false;
     if (status !== "all" && item.status !== status) return false;
     return true;
@@ -72,7 +73,7 @@ export default async function DecisionsPage({
               <h2 className="font-display text-2xl">{group.label}</h2>
               <div className="timeline mt-3">
                 {group.items.map((decision) => {
-                  const doc = getDocument(decision.documentId);
+                  const doc = byId.get(decision.documentId);
                   return (
                     <article key={decision.id} className="card p-4" data-status={decision.status}>
                       <div className="flex flex-wrap items-center gap-2">

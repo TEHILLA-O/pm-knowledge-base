@@ -1,3 +1,4 @@
+import { apiKeyConfigured, passwordConfigured } from "@/lib/auth";
 import { askQuestion, searchPassages } from "@/lib/search";
 import { syncSources } from "@/lib/pipeline";
 import { projectBySlug, PROJECTS } from "@/lib/projects";
@@ -108,15 +109,22 @@ function projectSlug(value: unknown): string | null {
   return match?.slug ?? null;
 }
 
+function remoteWriteError(): string | null {
+  if (!passwordConfigured()) return "This demo is read only until an admin password is set.";
+  if (!apiKeyConfigured()) return "Set an API key before remote tools can change the library.";
+  return null;
+}
+
 async function callTool(name: string, args: Record<string, unknown>) {
   if (name === "list_projects") {
+    const documents = await listDocuments();
     return toolResult(
       PROJECTS.map((project) => ({
         slug: project.slug,
         name: project.name,
         client: project.client,
         industry: project.industry,
-        documents: listDocuments().filter((doc) => doc.projectSlug === project.slug).length,
+        documents: documents.filter((doc) => doc.projectSlug === project.slug).length,
       })),
     );
   }
@@ -146,7 +154,7 @@ async function callTool(name: string, args: Record<string, unknown>) {
   if (name === "list_decisions") {
     const slug = projectSlug(args.project);
     const status = typeof args.status === "string" ? args.status : null;
-    const decisions = listDecisions().filter((item) => {
+    const decisions = (await listDecisions()).filter((item) => {
       if (slug && item.projectSlug !== slug) return false;
       if (status && item.status !== status) return false;
       return true;
@@ -167,7 +175,7 @@ async function callTool(name: string, args: Record<string, unknown>) {
   if (name === "list_lessons") {
     const slug = projectSlug(args.project);
     const outcome = typeof args.outcome === "string" ? args.outcome : null;
-    const lessons = listLessons().filter((item) => {
+    const lessons = (await listLessons()).filter((item) => {
       if (slug && item.projectSlug !== slug) return false;
       if (outcome && item.outcome !== outcome) return false;
       return true;
@@ -185,6 +193,8 @@ async function callTool(name: string, args: Record<string, unknown>) {
     );
   }
   if (name === "ingest_text") {
+    const blocked = remoteWriteError();
+    if (blocked) return toolResult({ error: blocked }, true);
     const text = String(args.text ?? "");
     if (text.trim().length < 2) return toolResult({ error: "The note is empty." }, true);
     if (text.length > 100_000) return toolResult({ error: "That note is too long." }, true);
@@ -200,7 +210,11 @@ async function callTool(name: string, args: Record<string, unknown>) {
       provider: ingested.provider,
     });
   }
-  if (name === "sync_sources") return toolResult(await syncSources());
+  if (name === "sync_sources") {
+    const blocked = remoteWriteError();
+    if (blocked) return toolResult({ error: blocked }, true);
+    return toolResult(await syncSources());
+  }
   return toolResult({ error: `Unknown tool ${name}` }, true);
 }
 

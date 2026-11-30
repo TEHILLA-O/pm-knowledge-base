@@ -20,7 +20,7 @@ export default async function LessonsPage({
   const params = await searchParams;
   const project = one(params.project);
   const outcome = one(params.outcome) || "all";
-  const lessons = listLessons().filter((item) => {
+  const lessons = (await listLessons()).filter((item) => {
     if (project && item.projectSlug !== project) return false;
     if (outcome !== "all" && item.outcome !== outcome) return false;
     return true;
