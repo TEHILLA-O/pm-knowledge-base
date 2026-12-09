@@ -48,6 +48,6 @@ export function statusNarrative(status: IntegrationStatus): string {
   const vectors = status.embeddings === "openai" ? "OpenAI vectors" : "local vectors";
   const store = status.vectorStore === "pgvector" ? "pgvector" : "the in memory index";
   const kept = status.persistence === "postgres" ? "Postgres keeps notes across restarts." : "Notes stay in memory until a database URL is set.";
-  const access = status.auth === "password" ? "Writes need an admin sign in." : "The public demo is read only.";
+  const access = status.auth === "password" ? "Writes need an admin sign in." : "The site is read only.";
   return `Categorisation and answers use ${model}. Retrieval uses ${vectors} and ${store}. ${kept} ${access}`;
 }

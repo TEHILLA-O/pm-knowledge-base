@@ -23,7 +23,7 @@ export function guardWrite(request: Request, env: Record<string, string | undefi
   const limited = limitRequest(request);
   if (limited) return limited;
   if (!passwordConfigured(env)) {
-    return json({ error: "This demo is read only until an admin password is set." }, 403);
+    return json({ error: "This site is read only until an admin password is set." }, 403);
   }
   if (apiKeyMatches(request, env) || accessFromRequest(request, env) === "admin") return null;
   if (apiKeyConfigured(env)) {
@@ -44,7 +44,7 @@ export function guardAdminRead(request: Request, env: Record<string, string | un
   const limited = limitRequest(request);
   if (limited) return limited;
   if (!passwordConfigured(env)) {
-    return json({ error: "This demo is read only until an admin password is set." }, 403);
+    return json({ error: "This site is read only until an admin password is set." }, 403);
   }
   if (accessFromRequest(request, env) === "admin" || apiKeyMatches(request, env)) return null;
   return json({ error: "Sign in is required for this action." }, 401);

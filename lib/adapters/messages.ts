@@ -45,6 +45,6 @@ export async function deliverMessage(
   }
   return {
     status: "recorded",
-    detail: "Recorded in the studio log. No message left this demo, because no sending token is set.",
+    detail: "Recorded in the studio log. No message left this app, because no sending token is set.",
   };
 }
