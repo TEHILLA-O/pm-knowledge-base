@@ -110,7 +110,7 @@ function projectSlug(value: unknown): string | null {
 }
 
 function remoteWriteError(): string | null {
-  if (!passwordConfigured()) return "This demo is read only until an admin password is set.";
+  if (!passwordConfigured()) return "This site is read only until an admin password is set.";
   if (!apiKeyConfigured()) return "Set an API key before remote tools can change the library.";
   return null;
 }

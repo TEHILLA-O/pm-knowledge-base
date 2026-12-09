@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const limited = limitRequest(request, "login");
   if (limited) return limited;
-  if (!passwordConfigured()) return json({ error: "This demo is read only until an admin password is set." }, 403);
+  if (!passwordConfigured()) return json({ error: "This site is read only until an admin password is set." }, 403);
   const body = await readBody(request, loginSchema);
   if (!body.ok) return body.response;
   if (!passwordsMatch(body.data.password)) {
